@@ -22,10 +22,12 @@ parquet file in \verb{data/trajectories_<YYYY-MM-DD>_resampled_<interval>s.parqu
 \item{bbox}{a bounding box with names \code{xmin}, \code{xmax}, \code{ymin} and \code{ymax}}
 }
 \value{
-(invisibly) the trajectory points within \code{bbox} with added \code{cell}
+(invisibly) the trajectory points of \code{day} within \code{bbox} with added \code{cell}
 and \code{h3_resolution} columns. Called for its side effect of writing
 \verb{data/trajectories_<YYYY-MM-DD>_resampled_<interval>s_bbox_res_<resolution>.parquet}.
 }
 \description{
-Keep only portions in the BBOX of the study
+Keep only the points of \code{day} within the BBOX of the study.
+Uses DuckDB with the H3 community extension, loaded from
+the \code{DUCKDB_EXTENSION_DIR} environment variable (default \verb{~/.duckdb/extensions}).
 }
