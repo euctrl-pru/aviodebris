@@ -36,11 +36,11 @@ weightings_half_degree_latitude <- gcat |>
   rename(lll = `lat...1`) |>
   select(-starts_with("lat")) |>
   mutate(
-    vvv = rowSums(pick(starts_with("val"))),
-    nnn = length(pick(starts_with("val"))),
-    vvv = vvv / nnn
+    # sum over objects (no division by their number): the weights add up to
+    # the number of reentries, as in Wright et al. (AirspaceDebris)
+    vvv = rowSums(pick(starts_with("val")))
   ) |>
-  select(-starts_with("val"), -nnn) |>
+  select(-starts_with("val")) |>
   rename(lat = "lll", val = "vvv")
 
 # weightings_half_degree_latitude |>
@@ -79,14 +79,33 @@ weightings_half_degree_hourly <- weightings_half_degree_latitude |>
 weightings_half_degree_hourly |>
   usethis::use_data(overwrite = TRUE)
 
+# expected reentries per hour in each H3 cell: average the surface density
+# (per m2) of the half-degree cells whose centre falls in the hex, then
+# multiply by the hex area. Summing `val` instead would depend on how many
+# half-degree centres (4 to 51+) happen to fall in each hex.
+# Sphere with the H3 authalic radius, so areas match h3jsr::cell_area()
+r_h3 <- 6371007.180918475 # [m]
+dlat <- 0.5 * pi / 180
+dlon <- 2 * pi / length(lons)
+
 weightings_h3_resolution_3_hourly <- weightings_half_degree_hourly |>
+  mutate(
+    half_degree_area_m2 = r_h3^2 *
+      dlon *
+      (sin((lat + 0.25) * pi / 180) - sin((lat - 0.25) * pi / 180)),
+    val_m2 = val / half_degree_area_m2
+  ) |>
   st_as_sf(coords = c("lon", "lat"), crs = 4326) |>
   point_to_cell(res = 3, simple = FALSE) |>
-  # integrate (sum) over the ones in each cell and divide by the cell area
+  st_drop_geometry() |>
   summarise(
-    w = mean(val),
+    val_m2 = mean(val_m2),
     .by = h3_resolution_3
   ) |>
+  mutate(
+    w = val_m2 * cell_area(h3_resolution_3, units = "m2")
+  ) |>
+  select("h3_resolution_3", "w") |>
   as_tibble()
 
 weightings_h3_resolution_3_hourly |>

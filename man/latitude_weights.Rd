@@ -4,7 +4,7 @@
 \alias{latitude_weights}
 \title{latitude weight for a space object circularly orbiting at `inclination`}
 \usage{
-latitude_weights(delta_lat, altitude, inclination_deg, n = 10001L)
+latitude_weights(delta_lat, altitude, inclination_deg, n = 10000L)
 }
 \arguments{
 \item{delta_lat}{delta altitude [decimal degrees]}
@@ -14,7 +14,8 @@ latitude_weights(delta_lat, altitude, inclination_deg, n = 10001L)
 \item{inclination_deg}{inclination [decimal degrees], in [0, 180]
 (values above 90 are retrograde)}
 
-\item{n}{number of samples of the orbit}
+\item{n}{number of samples of the orbit (default 10000, as `NNU` in
+`casualty.latWeights()` of Wright et al., AirspaceDebris)}
 }
 \value{
 a tibble of latitudes and values for the density

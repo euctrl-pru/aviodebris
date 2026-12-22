@@ -39,10 +39,13 @@ test_that("latitude_weights rejects inclinations outside [0, 180]", {
 
 test_that("latitude_weights retrograde inclination mirrors prograde", {
   rE <- 6378e3
-  expect_identical(
-    latitude_weights(0.5, rE + 500e3, 98),
-    latitude_weights(0.5, rE + 500e3, 82)
-  )
+  n <- 10000L
+  retro <- latitude_weights(0.5, rE + 500e3, 98, n = n)
+  pro <- latitude_weights(0.5, rE + 500e3, 82, n = n)
+  expect_identical(retro$lat, pro$lat)
+  # with even n a sample lies exactly on each turning point (|lat| = 82, a
+  # band edge), so rounding of sin(i) may move that one sample across bands
+  expect_lte(max(abs(retro$val - pro$val)), 1 / n + 1e-12)
 })
 
 test_that("latitude_weights returns ascending latitudes for all inclinations", {
@@ -65,8 +68,9 @@ test_that("latitude_weights for i=90 is symmetric about poles", {
   alt <- 500e3
   lw <- latitude_weights(0.5, rE + alt, 90)
   idx <- seq_len(nrow(lw) / 2)
-  # weights are counts / n, so allow a one-sample (1 / n) discrepancy
-  expect_lte(max(abs(lw$val[idx] - rev(lw$val[-idx]))), 1 / 10001 + 1e-12)
+  # weights are counts / n; samples on band edges (including both poles) may
+  # round into either band, so allow a two-sample (2 / n) discrepancy
+  expect_lte(max(abs(lw$val[idx] - rev(lw$val[-idx]))), 2 / 10000 + 1e-12)
   expect_equal(abs(lw$lat[which.max(lw$val)]), 90, tolerance = 0.5)
 })
 
@@ -288,8 +292,8 @@ test_that("latitude_weights converge with increasing sample size", {
   rE <- 6378e3
   alt <- 500e3
   inc <- 45
-  lw1 <- latitude_weights(0.5, rE + alt, inc, n = 10001)
-  lw2 <- latitude_weights(0.5, rE + alt, inc, n = 100001)
+  lw1 <- latitude_weights(0.5, rE + alt, inc, n = 10000)
+  lw2 <- latitude_weights(0.5, rE + alt, inc, n = 100000)
   # absolute bound: edition 3 tolerance is a mean relative difference,
   # which small per-bin weights inflate
   expect_lt(max(abs(lw1$val - lw2$val)), 1e-3)

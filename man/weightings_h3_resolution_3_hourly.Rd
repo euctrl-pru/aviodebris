@@ -8,7 +8,9 @@
 A data frame with 360 * 720 rows and 1 column:
 \itemize{
 \item \code{h3_resolution_3}: the H3 cell id
-\item \code{w}: the value of the hourly weighting function.
+\item \code{w}: the value of the hourly weighting function: the expected number of
+reentries per hour in the cell (mean surface density of the half-degree
+cells centred in the hex, times the hex area).
 }
 }
 \usage{

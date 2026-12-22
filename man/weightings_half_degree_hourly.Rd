@@ -9,7 +9,8 @@ A data frame with 360 * 720 rows and 3 columns:
 \itemize{
 \item \code{lon}: the longitude.
 \item \code{lat}: the latitude.
-\item \code{val}: the value of the hourly weighting function.
+\item \code{val}: the value of the hourly weighting function: the expected number
+of reentries per hour in the grid cell.
 }
 }
 \usage{

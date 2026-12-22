@@ -79,8 +79,8 @@ Ports of algorithms from D. Vallado, *Fundamentals of Astrodynamics and Applicat
 | Dataset | Description |
 |---------|-------------|
 | `reentries_gcat` | 25 years of debris reentries (2000-2025) from GCAT; `inclination` in degrees, **[0, 180]** (> 90 = retrograde) |
-| `weightings_half_degree_latitude` | Latitude-based debris probability weights (360 bands, ascending `lat`, sums to 1) |
-| `weightings_half_degree_hourly` | Half-degree grid hourly weights |
+| `weightings_half_degree_latitude` | Latitude-based debris reentry weights (360 bands, ascending `lat`, sums to the number of reentries, 1968) |
+| `weightings_half_degree_hourly` | Half-degree grid hourly weights (expected reentries per cell per hour) |
 | `weightings_h3_resolution_3_hourly` | H3 resolution 3 cell hourly weights |
 | `aircraft_types` | Aircraft type characteristics (322 types) |
 | `effective_exposed_area` | Effective exposed area and max passengers per aircraft type |
@@ -93,7 +93,12 @@ Inclination is always in **[0, 180] degrees**, as in GCAT's `Inc` column. Values
 
 `data-raw/gcat.R` writes `reentries_gcat`; `data-raw/weighting_function.R` reads it and writes the three `weightings_*` datasets (~30 s). Run them in that order. `weighting_function.R` calls `library(aviodebris)`, so run `devtools::install()` (or replace that line with `devtools::load_all()`) first, otherwise it uses the installed, possibly stale, package. After regenerating, compare against the previous `.rda` files before committing, and re-run the risk pipeline: existing parquet outputs keep the old weights.
 
-Last regenerated in commit `2b1d512` (Nov 2026):
+Last regenerated (Dec 2026, uncommitted at time of writing):
+- Weights are no longer averaged over objects: they sum to the number of reentries (1968), as in Wright et al. (AirspaceDebris), i.e. expected reentries per band / cell (per hour for `_hourly`)
+- `latitude_weights()` default `n` changed 10001 → 10000 (as their `NNU`), so new/old ratios are 1925–1986 rather than exactly 1968
+- `weightings_h3_resolution_3_hourly`: mean surface density (per m²) of the half-degree cells centred in each hex × hex area (H3 authalic sphere), so each hex holds its expected reentries; total kept 99.99% (was ~20% with `mean()` of values; a plain `sum()` would vary ±20% with the 4–51 points per hex). Same 41,162 cells; values 2× to 29× (99th pct.; median 4.8×, ~5.6× over Europe) the previous ones, up to 790× in polar hexes
+
+Previously regenerated in commit `2b1d512` (Nov 2026):
 - `reentries_gcat`: 325 retrograde inclinations unwrapped (e.g. -82 → 98); other columns identical
 - `weightings_half_degree_latitude` / `_hourly`: only the ±0.25 deg bands changed (±1/1968), from fixing the i = 0 latitude order in `latitude_weights()`
 - `weightings_h3_resolution_3_hourly`: 581 equatorial cells changed by up to 7.9%; same 41,162 cells
@@ -154,6 +159,7 @@ Key dependencies:
 ## Known Issues and TODOs
 
 ### Bugs to Fix
+- ~~`data-raw/weighting_function.R`: H3 weights used `mean()` of the half-degree values per cell, keeping only ~20% of the total~~ ✓ Fixed (mean surface density × hex area; keeps 99.99%)
 - ~~`collision_and_casualty.R`: Typo in output filename `casuality` → `casualty`~~ ✓ Fixed
 - ~~`hexagonize.R`: Hardcoded extension path `/Users/spi/.duckdb/extensions`~~ ✓ Fixed (uses `DUCKDB_EXTENSION_DIR` env var)
 - ~~`hexagonize.R`: DuckDB connection not closed (should use `withr::local_db_connection()`)~~ ✓ Fixed

@@ -89,7 +89,8 @@ kepler_to_cartesian <- function(
 #' @param altitude  altitude of the orbiting space object [m]
 #' @param inclination_deg inclination [decimal degrees], in [0, 180]
 #'                        (values above 90 are retrograde)
-#' @param n number of samples of the orbit
+#' @param n number of samples of the orbit (default 10000, as `NNU` in
+#'          `casualty.latWeights()` of Wright et al., AirspaceDebris)
 #'
 #' @returns a tibble of latitudes and values for the density
 #' @export
@@ -100,7 +101,7 @@ kepler_to_cartesian <- function(
 #' alt <- 550e3 # altitude of satellite, i.e. 500 km for LEO
 #' latitude_weights(0.5, rE + alt, 50)
 #' }
-latitude_weights <- function(delta_lat, altitude, inclination_deg, n = 10001L) {
+latitude_weights <- function(delta_lat, altitude, inclination_deg, n = 10000L) {
   if (
     !is.numeric(inclination_deg) ||
       length(inclination_deg) != 1 ||

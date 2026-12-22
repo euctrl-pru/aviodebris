@@ -9,7 +9,9 @@ A data frame with 360 rows (latitude from -90 to 90 at half degree)
 and 2 columns:
 \itemize{
 \item \code{lat}: the latitude.
-\item \code{val}: the value of the weighting function.
+\item \code{val}: the value of the weighting function: the expected number of
+reentries in the latitude band over the 25 years (sums to the number of
+reentries in \link{reentries_gcat}).
 }
 }
 \usage{
